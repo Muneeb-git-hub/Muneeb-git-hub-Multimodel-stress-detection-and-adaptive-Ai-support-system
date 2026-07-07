@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindScan — Clinical Multi-Modal Stress Analytics</title>
+    <!-- Calming clinical typography from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js for beautiful historical line graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="/static/index.css?v=1.0.18">
+</head>
+<body>
+
+    <!-- 1. AUTHENTICATION GATE OVERLAY -->
+    <div id="auth-gate" class="auth-overlay">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="brand-logo">
+                    <svg viewBox="0 0 24 24" width="32" height="32" stroke="currentColor" stroke-width="2.5" fill="none" class="brand-svg">
+                        <path d="M4 12h3l2-6 3 12 2-9 2 6h4" />
+                    </svg>
+                    <span>Mind<span class="highlight">Scan</span></span>
+                </div>
+                <p class="auth-subtitle">Clinical Bio-Behavioral Assessment Port</p>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" class="auth-form active">
+                <div class="form-group">
+                    <label for="login-email">Registered Email</label>
+                    <input type="email" id="login-email" required placeholder="name@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" required placeholder="••••••••" minlength="8">
+                </div>
+                <div id="login-error" class="error-banner hidden"></div>
+                <button type="submit" class="btn btn-primary auth-submit-btn">Authenticate Session</button>
+                <p class="auth-switch">Don't have an account? <a href="#" id="to-register">Register new clinical ID</a></p>
+            </form>
+
+            <!-- Register Form -->
+            <form id="register-form" class="auth-form">
+                <div class="form-group">
+                    <label for="reg-email">Clinical Email Address</label>
+                    <input type="email" id="reg-email" required placeholder="name@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="reg-password">Access Password (Min 8 chars)</label>
+                    <input type="password" id="reg-password" required placeholder="••••••••" minlength="8">
+                </div>
+                <div class="form-group">
+                    <label for="reg-confirm">Confirm Password</label>
+                    <input type="password" id="reg-confirm" required placeholder="••••••••" minlength="8">
+                </div>
+                <div id="reg-error" class="error-banner hidden"></div>
+                <button type="submit" class="btn btn-primary auth-submit-btn">Create Clinical Profile</button>
+                <p class="auth-switch">Already registered? <a href="#" id="to-login">Log into active ID</a></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. MAIN APPLICATION WORKSPACE -->
+    <div id="app-container" class="app-wrapper hidden">
+        
+        <!-- SIDEBAR NAVIGATION -->
+        <aside class="app-sidebar">
+            <div class="sidebar-brand" style="flex-direction: column; align-items: flex-start; gap: 4px; padding-bottom: 16px; margin-bottom: 24px;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" stroke-width="2.5" fill="none" class="brand-svg">
+                        <path d="M4 12h3l2-6 3 12 2-9 2 6h4" />
+                    </svg>
+                    <span>Mind<span class="highlight">Scan</span></span>
+                </div>
+                <span style="font-size: 8px; font-weight: 700; color: var(--accent-color); letter-spacing: 0.15em; margin-left: 38px; text-transform: uppercase;">Neural Analytics</span>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <div class="menu-section">Main Interface</div>
+                <a href="#" class="menu-item active" data-tab="dashboard">
+                    <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="menu-item" data-tab="past-analyses">
+                    <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="M3 3v18h18"/><path d="m18.7 8-5.1 5.2-2.8-2.7L7 14.3"/></svg>
+                    <span>Past Analyses</span>
+                </a>
+                
+                <div class="menu-section">Support Core</div>
+                <a href="#" class="menu-item" data-tab="ai-psychologist">
+                    <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span>AI Psychologist</span>
+                </a>
+                
+                <div class="menu-section">Profile</div>
+                <a href="#" class="menu-item" data-tab="settings">
+                    <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <span>Settings</span>
+                </a>
+            </nav>
+
+            <!-- User badge bottom -->
+            <div class="sidebar-user">
+                <div class="user-avatar" id="sidebar-avatar-char">U</div>
+                <div class="user-info">
+                    <div class="user-name" id="sidebar-user-name">Clinical Session</div>
+                    <div class="user-email" id="sidebar-user-email">user@example.com</div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN WORKSPACE CONTENT -->
+        <div class="app-content">
+
+            <!-- A. DASHBOARD PANE (Active default) -->
+            <div id="pane-dashboard" class="content-pane active" style="gap: 0;">
+                <header class="pane-header" style="margin-bottom: 8px;">
+                    <div style="width: 100%;">
+                        <div style="display: flex; gap: 12px; margin-bottom: 8px;">
+                            <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 20px; background-color: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); color: #10b981; font-size: 12px; font-weight: 600;">
+                                <span style="width: 6px; height: 6px; background-color: #10b981; border-radius: 50%;"></span>
+                                AI active
+                            </span>
+                            <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 20px; background-color: rgba(139, 92, 246, 0.1); border: 1px solid rgba(139, 92, 246, 0.2); color: #a78bfa; font-size: 12px; font-weight: 500;">
+                                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"/></svg>
+                                Neural analytics v2.1
+                            </span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2px;">
+                            <h1 style="font-size: 38px; font-weight: 600; margin: 0; color: #fff;">Clinical <span style="color: #10b981;">stress</span> Assessment</h1>
+                            <button id="new-scan-btn" class="btn btn-secondary" style="border-radius: 8px; padding: 6px 14px; font-weight: 500; font-size: 13px; margin: 0; margin-bottom: 2px; height: fit-content; background: transparent; border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; cursor: pointer;">+ New scan</button>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- TOP LEVEL SUMMARY CARDS -->
+                <div class="summary-cards-row" id="dashboard-summary-cards" style="display: flex; gap: 16px; margin-bottom: 16px;">
+                    <div class="summary-card" style="flex: 1; background-color: var(--bg-secondary); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: 16px; padding: 16px; display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div class="summary-card-left" style="display: flex; flex-direction: column; gap: 6px;">
+                            <span class="summary-card-title" style="font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; line-height: 1.3;">Analyses<br>Completed</span>
+                            <span class="summary-card-value" id="stats-analyses-completed" style="font-size: 28px; font-weight: 600; color: #fff; line-height: 1;">0</span>
+                            <span style="font-size: 12px; font-weight: 500; color: #10b981; display: inline-flex; align-items: center; gap: 4px; margin-top: 2px;">
+                                <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+                                +2 this week
+                            </span>
+                        </div>
+                        <div class="summary-card-right">
+                            <div style="width: 40px; height: 40px; border-radius: 12px; background-color: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.1); display: flex; align-items: center; justify-content: center; color: #10b981;">
+                                <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="3 22 21 22"/></svg>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="summary-card" style="flex: 1; background-color: var(--bg-secondary); border: 1px solid rgba(139, 92, 246, 0.2); border-radius: 16px; padding: 16px; display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div class="summary-card-left" style="display: flex; flex-direction: column; gap: 6px;">
+                            <span class="summary-card-title" style="font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; line-height: 1.3;">Accuracy Rate</span>
+                            <span class="summary-card-value" style="font-size: 28px; font-weight: 600; color: #fff; line-height: 1;">94<span style="font-size: 16px; color: var(--text-secondary); font-weight: 500; margin-left: 2px;">%</span></span>
+                            <span style="font-size: 12px; font-weight: 500; color: #a78bfa; display: inline-flex; align-items: center; gap: 4px; margin-top: 2px;">
+                                <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+                                Clinically validated
+                            </span>
+                        </div>
+                        <div class="summary-card-right">
+                            <div style="width: 40px; height: 40px; border-radius: 12px; background-color: rgba(139, 92, 246, 0.05); border: 1px solid rgba(139, 92, 246, 0.1); display: flex; align-items: center; justify-content: center; color: #a78bfa;">
+                                <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="summary-card" style="flex: 1; background-color: var(--bg-secondary); border: 1px solid rgba(245, 158, 11, 0.2); border-radius: 16px; padding: 16px; display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div class="summary-card-left" style="display: flex; flex-direction: column; gap: 6px;">
+                            <span class="summary-card-title" style="font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; line-height: 1.3;">Avg Processing</span>
+                            <span class="summary-card-value" id="stats-avg-processing" style="font-size: 28px; font-weight: 600; color: #fff; line-height: 1;">0.0<span class="second-sign" style="font-size: 16px; color: var(--text-secondary); font-weight: 500; margin-left: 2px;">s</span></span>
+                            <span style="font-size: 12px; font-weight: 500; color: #fbbf24; display: inline-flex; align-items: center; gap: 4px; margin-top: 2px;">
+                                <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                4 stages
+                            </span>
+                        </div>
+                        <div class="summary-card-right">
+                            <div style="width: 40px; height: 40px; border-radius: 12px; background-color: rgba(245, 158, 11, 0.05); border: 1px solid rgba(245, 158, 11, 0.1); display: flex; align-items: center; justify-content: center; color: #fbbf24;">
+                                <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-cards-container" id="dashboard-action-cards" style="display: flex; gap: 16px; min-height: 220px; align-items: stretch; flex-shrink: 0;">
+                    
+                    <!-- Drag & Drop upload card -->
+                    <div id="upload-card" class="workspace-card upload-container" style="margin: 0; flex: 1; border: 1.5px dashed rgba(16, 185, 129, 0.4); border-radius: 20px; background-color: rgba(16, 185, 129, 0.02); display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; padding: 16px; position: relative; overflow: hidden;">
+                        <div class="drop-zone" id="drop-zone" style="margin: 0; border: none; background: transparent; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                            <input type="file" id="video-file-input" accept="video/*" class="file-input">
+                            <div style="position: relative; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px;">
+                                <div style="position: absolute; width: 100%; height: 100%; border: 1.5px dashed rgba(16, 185, 129, 0.4); border-radius: 50%;"></div>
+                                <div style="position: absolute; width: 68%; height: 68%; background-color: rgba(16, 185, 129, 0.1); border-radius: 50%;"></div>
+                                <svg viewBox="0 0 24 24" width="20" height="20" stroke="#10b981" stroke-width="2.5" fill="none" style="z-index: 1;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                            </div>
+                            <h2 style="font-size: 16px; font-weight: 600; color: #fff; margin-bottom: 6px;">Upload multimodal recording</h2>
+                            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;">Drag & drop your video here, or <span style="color: #10b981; font-weight: 500;">browse local files</span></p>
+                            
+                            <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+                                <span style="padding: 4px 12px; background-color: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 6px; font-size: 12px; font-weight: 500; color: var(--text-secondary);">MP4</span>
+                                <span style="padding: 4px 12px; background-color: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 6px; font-size: 12px; font-weight: 500; color: var(--text-secondary);">AVI</span>
+                                <span style="padding: 4px 12px; background-color: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 6px; font-size: 12px; font-weight: 500; color: var(--text-secondary);">WebM</span>
+                                <span style="padding: 4px 12px; background-color: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 6px; font-size: 12px; font-weight: 500; color: var(--text-secondary);">MOV</span>
+                            </div>
+                            
+                            <div style="display: flex; gap: 16px; align-items: center; justify-content: center;">
+                                <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--text-muted);"><svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>Max 50MB</span>
+                                <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--text-muted);"><svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>10-60 sec</span>
+                                <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--text-muted);"><svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Encrypted</span>
+                            </div>
+                        </div>
+
+                        <!-- Progress scanning screen -->
+                        <div id="scanning-overlay" class="scanning-container hidden">
+                            <div class="scanner-box">
+                                <!-- HTML5 Canvas for real-time math-driven oscilloscope bio-signal -->
+                                <canvas id="scanner-canvas" width="280" height="160"></canvas>
+                                
+                                <!-- Bounding reticles and facial target boxes to feel organic -->
+                                <div class="scanner-corner top-left"></div>
+                                <div class="scanner-corner top-right"></div>
+                                <div class="scanner-corner bottom-left"></div>
+                                <div class="scanner-corner bottom-right"></div>
+                                <div class="scanner-center-crosshair">
+                                    <svg viewBox="0 0 100 100" width="36" height="36" stroke="currentColor" stroke-width="1.5" fill="none" opacity="0.3">
+                                        <circle cx="50" cy="50" r="40" stroke-dasharray="4 6"/>
+                                        <line x1="50" y1="35" x2="50" y2="65"/>
+                                        <line x1="35" y1="50" x2="65" y2="50"/>
+                                    </svg>
+                                </div>
+                                
+                                <!-- Telemetry overlays for live tracking variables -->
+                                <div class="scanner-telemetry left">
+                                    <div class="telemetry-row"><span class="label">VOX:</span> <span id="telemetry-vox" class="val text-blink">STANDBY</span></div>
+                                    <div class="telemetry-row"><span class="label">FRQ:</span> <span id="telemetry-frq" class="val">-- Hz</span></div>
+                                    <div class="telemetry-row"><span class="label">AMP:</span> <span id="telemetry-amp" class="val">-- dB</span></div>
+                                </div>
+                                <div class="scanner-telemetry right">
+                                    <div class="telemetry-row"><span class="label">FAC:</span> <span id="telemetry-fac" class="val text-blink">OFFLINE</span></div>
+                                    <div class="telemetry-row"><span class="label">AU4:</span> <span id="telemetry-au4" class="val">--</span></div>
+                                    <div class="telemetry-row"><span class="label">AU12:</span> <span id="telemetry-au12" class="val">--</span></div>
+                                </div>
+                                
+                                <div class="scan-laser"></div>
+                            </div>
+                            <h3>Analyzing Modalities...</h3>
+                            <p id="scanning-step" class="scanning-step-text">Extracting audio frequency & transcriptions...</p>
+                            
+                            <div class="scan-progress-wrapper">
+                                <div class="scan-progress-bar">
+                                    <div class="scan-progress-fill" id="scan-progress-fill" style="width: 0%"></div>
+                                </div>
+                                <div class="scan-percentage" id="scan-percent">0%</div>
+                            </div>
+                            
+                            <!-- Monospace scrolling clinical logging terminal -->
+                            <div class="scanner-terminal" id="scanner-terminal">
+                                <div class="terminal-line system-line">> Connection established. Ready to receive behavioral stream.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Live Interactive Demo card -->
+                    <div id="live-demo-card" class="live-demo-card" style="flex: 1; background-color: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 20px; padding: 16px 20px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; margin: 0;">
+                        <!-- Right top subtle green circle decoration -->
+                        <div style="position: absolute; top: -30px; right: -30px; width: 100px; height: 100px; border-radius: 50%; border: 1px solid rgba(16, 185, 129, 0.08); pointer-events: none;"></div>
+                        <div style="position: absolute; top: 0px; right: 0px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(16, 185, 129, 0.08); pointer-events: none;"></div>
+                        <div style="position: absolute; top: 15px; right: 15px; width: 6px; height: 6px; border-radius: 50%; background-color: #10b981; pointer-events: none;"></div>
+                        
+                        <div>
+                            <div style="width: 40px; height: 40px; border-radius: 50%; background-color: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.2); display: flex; align-items: center; justify-content: center; margin-bottom: 12px;">
+                                <svg viewBox="0 0 24 24" width="18" height="18" stroke="#10b981" stroke-width="2" fill="none" style="margin-left: 2px;">
+                                    <polygon points="5 3 19 12 5 21 5 3"/>
+                                </svg>
+                            </div>
+                            <h2 style="font-size: 16px; font-weight: 600; color: #fff; margin-bottom: 6px;">Live interactive demo</h2>
+                            <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.4; margin-bottom: 16px; max-width: 90%;">
+                                Experience real-time stress analysis using your webcam. No upload needed — instant neural inference powered by our AI engine.
+                            </p>
+                        </div>
+                        
+                        <div>
+                            <span id="start-webcam-demo-btn" style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #10b981; cursor: pointer; margin-bottom: 16px; transition: opacity 0.2s ease;">
+                                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                                Start interactive session
+                            </span>
+                            
+                            <div style="display: flex; gap: 8px;">
+                                <span style="padding: 6px 12px; background-color: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 8px; font-size: 12px; font-weight: 500; color: var(--text-muted); display: inline-flex; align-items: center; gap: 6px;">
+                                    <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                                    Webcam
+                                </span>
+                                <span style="padding: 6px 12px; background-color: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 8px; font-size: 12px; font-weight: 500; color: var(--text-muted); display: inline-flex; align-items: center; gap: 6px;">
+                                    <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                                    All browsers
+                                </span>
+                                <span style="padding: 6px 12px; background-color: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 8px; font-size: 12px; font-weight: 500; color: var(--text-muted); display: inline-flex; align-items: center; gap: 6px;">
+                                    <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                                    Instant
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FOOTER BRANDING CARDS -->
+                <div style="flex-shrink: 0; margin-top: 16px;">
+                    <div class="branding-cards-row" id="dashboard-branding-cards" style="display: flex; justify-content: center; gap: 24px; margin-bottom: 12px;">
+                        <div class="brand-card" style="display: flex; align-items: center; gap: 8px; color: var(--text-muted);">
+                            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none" class="brand-icon"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                            <span style="font-size: 12px; font-weight: 500;">Real-time Analysis</span>
+                        </div>
+                        <div class="brand-card" style="display: flex; align-items: center; gap: 8px; color: var(--text-muted);">
+                            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none" class="brand-icon"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                            <span style="font-size: 12px; font-weight: 500;">Multi-modal AI</span>
+                        </div>
+                        <div class="brand-card" style="display: flex; align-items: center; gap: 8px; color: var(--text-muted);">
+                            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none" class="brand-icon"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                            <span style="font-size: 12px; font-weight: 500;">End-to-End Encryption</span>
+                        </div>
+                    </div>
+                    <div style="text-align: center; color: var(--text-muted); font-size: 11px; opacity: 0.7;">
+                        This is AI. Please consult a psychologist if you have any severe issues.
+                    </div>
+                </div>
+
+                <!-- Inference Results Cards (Hidden until prediction runs) -->
+                <div id="results-dashboard" class="results-layout hidden">
+                        <div class="results-top-banner" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" class="info-svg"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                                <span id="results-banner-text">Assessment complete. Moderate stress index calculated.</span>
+                            </div>
+                            <button id="clear-results-btn" class="btn btn-secondary" style="width: auto; padding: 6px 12px; font-size: 13px; margin: 0; display: flex; align-items: center; gap: 6px;">
+                                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none"><path d="M3 6h18m-2 0v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6m3 0V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                                Upload New Video
+                            </button>
+                        </div>
+
+                        <div class="results-panels-grid">
+                            
+                            <!-- Left: Stress Gauges -->
+                            <div class="workspace-card result-card score-panel">
+                                <h3>Wellbeing Index</h3>
+                                <p class="card-desc">Circumplex coordinate stress density</p>
+                                
+                                <div class="gauge-wrapper">
+                                    <!-- Semi-circular SVG Gauge -->
+                                    <svg class="gauge-svg" viewBox="0 0 100 50">
+                                        <defs>
+                                            <linearGradient id="gauge-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                                <stop offset="0%" stop-color="#10b981" />    <!-- Sage Green -->
+                                                <stop offset="35%" stop-color="#10b981" />   <!-- Sage Green -->
+                                                <stop offset="50%" stop-color="#f59e0b" />   <!-- Amber Orange -->
+                                                <stop offset="70%" stop-color="#f59e0b" />   <!-- Amber Orange -->
+                                                <stop offset="85%" stop-color="#ef4444" />   <!-- Coral Red -->
+                                                <stop offset="100%" stop-color="#ef4444" />  <!-- Coral Red -->
+                                            </linearGradient>
+                                        </defs>
+                                        <!-- Base track showing spectrum under lower opacity -->
+                                        <path class="gauge-track" d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="url(#gauge-grad)" stroke-width="8" opacity="0.15"></path>
+                                        <!-- Active sweep fill -->
+                                        <path id="gauge-fill-arc" class="gauge-fill" d="M 10 50 A 40 40 0 0 1 90 50" fill="none" stroke="url(#gauge-grad)" stroke-width="8" stroke-dasharray="125.6" stroke-dashoffset="125.6"></path>
+                                        <!-- Active clinical needle -->
+                                        <line id="gauge-needle" x1="50" y1="50" x2="50" y2="15" stroke="var(--text-primary)" stroke-width="2" stroke-linecap="round" style="transform-origin: 50px 50px; transform: rotate(-90deg); transition: transform 1.2s cubic-bezier(0.25, 0.8, 0.25, 1);"></line>
+                                        <!-- Center pin -->
+                                        <circle cx="50" cy="50" r="3.5" fill="var(--text-primary)"></circle>
+                                    </svg>
+                                    <div class="gauge-center">
+                                        <span id="wellbeing-percent" class="gauge-score-value">0</span>
+                                        <span class="gauge-total">/100</span>
+                                    </div>
+                                    <div class="gauge-status-label" id="wellbeing-label">Analyzing</div>
+                                </div>
+
+                                <div class="sub-progress-metrics">
+                                    <div class="metric-progress-group">
+                                        <div class="metric-headers">
+                                            <span>Acute Situational Stress</span>
+                                            <span id="acute-val" class="metric-value">0%</span>
+                                        </div>
+                                        <div class="sub-progress-bar">
+                                            <div id="acute-progress-fill" class="sub-progress-fill color-acute" style="width: 0%"></div>
+                                        </div>
+                                    </div>
+                                    <div class="metric-progress-group">
+                                        <div class="metric-headers">
+                                            <span>Psychological Distress</span>
+                                            <span id="psych-val" class="metric-value">0%</span>
+                                        </div>
+                                        <div class="sub-progress-bar">
+                                            <div id="psych-progress-fill" class="sub-progress-fill color-psych" style="width: 0%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right: Dominant Emotion -->
+                            <div class="workspace-card result-card emotion-panel">
+                                <h3>Dominant Emotion Profile</h3>
+                                <p class="card-desc">Behavioral and lexical classifier</p>
+                                
+                                <div class="emotion-spotlight">
+                                    <div class="emotion-avatar-circle" id="emotion-avatar-bg">
+                                        <span class="emotion-avatar-text" id="dominant-emo-char">😐</span>
+                                    </div>
+                                    <div class="emotion-spotlight-text">
+                                        <h2 id="dominant-emo-name">Neutral</h2>
+                                        <p id="dominant-emo-desc">84% intensity parsed</p>
+                                    </div>
+                                </div>
+
+                                <div class="emotion-breakdown-list" id="emotion-bars-container">
+                                    <!-- Dynamic emotion bar list goes here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recommendations promo banner -->
+                        <div class="workspace-card result-card promo-card">
+                            <div class="promo-content">
+                                <div class="promo-icon-box">
+                                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2.5" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                                </div>
+                                <div class="promo-text">
+                                    <h3>Guided Session Ready</h3>
+                                    <p>Your multi-modal stress metrics have been indexed. Start an interactive therapeutic session with our AI Psychologist to work through coping techniques.</p>
+                                </div>
+                                <button id="direct-to-chat-btn" class="btn btn-accent promo-button">
+                                    <span>Begin Session</span>
+                                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Agent Response Dialogue Modal Pop-up -->
+                  <div id="agent-modal" class="modal-overlay hidden">
+                      <div class="modal-card agent-dr-modal">
+                          <div class="modal-header dr-header">
+                              <div class="dr-header-left">
+                                  <div class="dr-icon-circle">
+                                      <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                                      <div class="dr-status-dot"></div>
+                                  </div>
+                                  <div class="dr-title-col">
+                                      <h3 class="dr-name">Dr. Mira — AI psychologist</h3>
+                                      <span class="dr-spec">CBT · stress & anxiety specialist</span>
+                                  </div>
+                              </div>
+                              <div class="dr-header-right">
+                                  <span class="dr-session-badge">Session active</span>
+                                  <button id="close-modal-x" class="modal-close-x">&times;</button>
+                              </div>
+                          </div>
+                          
+                          <div class="modal-body dr-body">
+                              <!-- Metrics row -->
+                              <div class="dr-metrics-row">
+                                  <div class="dr-pill pill-purple" id="agent-modal-emotion">
+                                      <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+                                      <span class="pill-text">Analyzing...</span>
+                                  </div>
+                                  <div class="dr-pill pill-orange" id="agent-modal-stress">
+                                      <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                                      <span class="pill-text">Analyzing...</span>
+                                  </div>
+                              </div>
+                              
+                              <!-- Message Box -->
+                              <div class="dr-message-box">
+                                  <p id="agent-speech-bubble">...</p>
+                              </div>
+                              
+                              <!-- Suggested replies -->
+                              <div class="dr-suggested-replies">
+                                  <button class="dr-reply-btn" onclick="document.getElementById('modal-continue-chat').click();">I feel better now</button>
+                                  <button class="dr-reply-btn" onclick="document.getElementById('modal-continue-chat').click();">Tell me more</button>
+                              </div>
+                          </div>
+                          
+                          <div class="modal-footer dr-footer">
+                              <button id="modal-close-btn" class="btn dr-btn-outline">Close</button>
+                              <button id="modal-continue-chat" class="btn dr-btn-full">
+                                  <span>&rarr; Continue full session</span>
+                              </button>
+                          </div>
+                      </div>
+                  </div>
+
+                <!-- Webcam Real-time Demo Modal Pop-up -->
+                <div id="webcam-modal" class="modal-overlay hidden">
+                    <div class="modal-card webcam-modal-card">
+                        <div class="modal-header">
+                            <div class="modal-badge">
+                                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                                <span>Real-time Webcam Assessment</span>
+                            </div>
+                            <button id="close-webcam-modal-x" class="modal-close-x">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="webcam-layout">
+                                <!-- Video Stream on the Left -->
+                                <div class="webcam-video-wrap">
+                                    <img id="webcam-stream-img" src="" alt="Webcam Feed">
+                                    <div id="webcam-placeholder" class="webcam-placeholder-text">
+                                        <div class="typing-dot" style="width: 12px; height: 12px;"></div>
+                                        <span>Connecting to camera stream...</span>
+                                    </div>
+                                </div>
+                                <!-- Telemetry & Controls on the Right -->
+                                <div class="webcam-sidebar">
+                                    <div class="webcam-card">
+                                        <div class="webcam-card-title">Stress Level</div>
+                                        <div id="webcam-level-badge" class="webcam-level-badge webcam-badge-NOFACE">
+                                            NO FACE
+                                        </div>
+                                        <div class="webcam-progress-wrap">
+                                            <div class="webcam-progress-headers">
+                                                <span>Stress Score</span>
+                                                <span id="webcam-score-num">0 / 100</span>
+                                            </div>
+                                            <div class="webcam-progress-bar">
+                                                <div id="webcam-progress-fill" class="webcam-progress-fill" style="width: 0%; background-color: var(--accent-color);"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="webcam-card">
+                                        <div class="webcam-card-title">Session Class Counts</div>
+                                        <div class="webcam-counts-list">
+                                            <div class="webcam-count-row">
+                                                <span class="webcam-count-label">LOW</span>
+                                                <div class="webcam-count-bar-wrap">
+                                                    <div class="webcam-count-bar LOW" id="webcam-bar-LOW" style="width: 0%"></div>
+                                                </div>
+                                                <span class="webcam-count-num" id="webcam-num-LOW">0</span>
+                                            </div>
+                                            <div class="webcam-count-row">
+                                                <span class="webcam-count-label">MODERATE</span>
+                                                <div class="webcam-count-bar-wrap">
+                                                    <div class="webcam-count-bar MODERATE" id="webcam-bar-MODERATE" style="width: 0%"></div>
+                                                </div>
+                                                <span class="webcam-count-num" id="webcam-num-MODERATE">0</span>
+                                            </div>
+                                            <div class="webcam-count-row">
+                                                <span class="webcam-count-label">SEVERE</span>
+                                                <div class="webcam-count-bar-wrap">
+                                                    <div class="webcam-count-bar SEVERE" id="webcam-bar-SEVERE" style="width: 0%"></div>
+                                                </div>
+                                                <span class="webcam-count-num" id="webcam-num-SEVERE">0</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="webcam-card">
+                                        <div class="webcam-card-title">Biometric Signal Info</div>
+                                        <div class="webcam-info-text">
+                                            Frames: <span id="webcam-frames-val" style="color: var(--text-primary); font-weight: bold;">0</span><br>
+                                            Model: ResNet-18 (FER/Stress)<br>
+                                            Calibration: MediaPipe FaceMesh<br>
+                                            Fusion: FaceMesh 30% + Model 70%
+                                        </div>
+                                    </div>
+
+                                    <button id="webcam-reset-btn" class="webcam-btn-reset">
+                                        <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                                        Reset Calibration
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer" style="padding-top: 16px;">
+                            <button id="close-webcam-modal-btn" class="btn btn-secondary" style="width: auto; margin-left: auto;">Exit Session</button>
+                        </div>
+                    </div>
+                </div>
+
+            <!-- B. PAST ANALYSES PANE -->
+            <div id="pane-past-analyses" class="content-pane">
+                <header class="pane-header">
+                    <div>
+                        <h1>Historical Stress Tracking</h1>
+                        <p class="subtitle">Diagnostic chart analytics and past evaluations logs</p>
+                    </div>
+                </header>
+
+                <div class="history-grid">
+                    <!-- Historic stress chart card -->
+                    <div class="workspace-card chart-card">
+                        <h3>Biometric stress timeline</h3>
+                        <p class="card-desc">Tracking wellbeing scores over past assessments</p>
+                        <div class="chart-container">
+                            <canvas id="history-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- History logs card -->
+                    <div class="workspace-card history-logs-card">
+                        <h3>Clinical logs log</h3>
+                        <p class="card-desc">All past assessments stored under your credential profile</p>
+                        <div class="logs-scroll-area">
+                            <table class="logs-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date & Time</th>
+                                        <th>Wellbeing Score</th>
+                                        <th>Status</th>
+                                        <th>Primary Emotion</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="history-logs-tbody">
+                                    <!-- Dynamic rows go here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- C. AI PSYCHOLOGIST PANE -->
+            <div id="pane-ai-psychologist" class="content-pane">
+                  <header class="pane-header dr-chat-header">
+                      <div class="dr-chat-header-left">
+                          <div class="dr-icon-circle-large">
+                              <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                              <div class="dr-status-dot-large"></div>
+                          </div>
+                          <div class="dr-chat-title-col">
+                              <h3 class="dr-chat-name">Dr. Mira — AI Psychologist</h3>
+                              <span class="dr-chat-spec">CBT · stress & anxiety specialist · <span class="dr-active-txt">session active</span></span>
+                          </div>
+                      </div>
+                      <div class="dr-chat-header-right">
+                          <div class="dr-confidential-pill">
+                              <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                              <span>Confidential</span>
+                          </div>
+                          <button class="dr-chat-settings-btn">
+                              <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                          </button>
+                      </div>
+                  </header>
+                  <div id="rag-context-banner" class="context-alert-pill hidden">
+                      <span class="pulse-indicator"></span>
+                      <span>Resumed from predictive stress assessment data</span>
+                  </div>
+
+                <div class="chat-workspace">
+                    <div class="chat-main-panel">
+                        <!-- Chat Bubble Scroll Area -->
+                        <div class="chat-messages-container" id="chat-messages-feed">
+                            <div class="dr-chat-row ai-row">
+                                <div class="dr-chat-avatar ai-avatar">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                                </div>
+                                <div class="dr-chat-bubble-wrap">
+                                    <div class="dr-chat-meta ai-meta">Dr. Mira</div>
+                                    <div class="dr-chat-bubble ai-bubble">
+                                        Hello! I am your AI Psychologist Companion. I am here to help you work through stress, practice breathing patterns, or discuss coping strategies. How are you feeling today?
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Typing/Streaming Response Status Area -->
+                        <div id="chat-typing-indicator" class="chat-typing-status hidden">
+                            <span class="typing-dot"></span>
+                            <span class="typing-dot"></span>
+                            <span class="typing-dot"></span>
+                            <span class="typing-status-label" id="typing-status-text">AI is thinking...</span>
+                        </div>
+
+                        <!-- RAG source references drawer (hidden until streaming returns sources) -->
+                        <div id="chat-source-reference" class="chat-reference-tray hidden">
+                            <div class="reference-title">
+                                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                                <span>Retrieved Medical Reference Material:</span>
+                            </div>
+                            <div class="reference-chips" id="reference-chips-container">
+                                <!-- Dynamic source chips -->
+                            </div>
+                        </div>
+
+                        <!-- Input container -->
+                        <div class="dr-chat-input-wrapper">
+                              <textarea id="chat-input-textarea" placeholder="Share how you're feeling..." rows="1"></textarea>
+                              <div class="dr-chat-input-actions">
+                                  <button id="chat-mic-btn" class="dr-chat-btn" title="Record Voice Message">
+                                      <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+                                  </button>
+                                  <button id="chat-send-btn" class="dr-chat-btn" disabled>
+                                      <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                                  </button>
+                              </div>
+                          </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- D. SETTINGS PANE -->
+            <div id="pane-settings" class="content-pane">
+                <header class="pane-header">
+                    <div>
+                        <h1>Console Settings</h1>
+                        <p class="subtitle">System properties, theme configuration, and database control</p>
+                    </div>
+                </header>
+
+                <div class="settings-grid">
+                    <div class="workspace-card settings-card">
+                        <h3>Visual Properties</h3>
+                        <p class="card-desc">Personalize UI visual systems</p>
+                        
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <h4>Interface Color Theme</h4>
+                                <p>Toggle between calm deep slate dark mode and soft airy light mode</p>
+                            </div>
+                            <button id="theme-toggle-btn" class="btn btn-secondary theme-toggle-button">
+                                <span class="theme-icon-dark">🌙 Dark Mode</span>
+                                <span class="theme-icon-light hidden">☀️ Light Mode</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="workspace-card settings-card">
+                        <h3>Data & Access Management</h3>
+                        <p class="card-desc">Administrative database and security operations</p>
+                        
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <h4>Purge Conversation logs</h4>
+                                <p>Delete all past stress measurements and chat history logs from the SQLite database permanently</p>
+                            </div>
+                            <button id="delete-history-btn" class="btn btn-danger">Purge Clinical History</button>
+                        </div>
+                        
+                        <div class="setting-row border-top">
+                            <div class="setting-info">
+                                <h4>Terminate active ID Session</h4>
+                                <p>Logout of the current profile session and return to the secure entry gate</p>
+                            </div>
+                            <button id="logout-btn" class="btn btn-secondary">Logout profile</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Toast Notifications system -->
+    <div id="toast-container" class="toast-wrapper"></div>
+
+    <script src="/static/app.js?v=1.0.16"></script>
+</body>
+</html>

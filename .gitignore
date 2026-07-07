@@ -1,0 +1,22 @@
+venv/
+webcam_src/venv/
+__pycache__/
+models/
+clinical_docs/
+
+# Model Weights
+*.h5
+*.pb
+*.pt
+*.bin
+
+# Datasets
+CMU_MOSEI/
+FER2013/
+
+# Secrets and API keys
+.env
+.env.*
+secrets.json
+*.pem
+*.key

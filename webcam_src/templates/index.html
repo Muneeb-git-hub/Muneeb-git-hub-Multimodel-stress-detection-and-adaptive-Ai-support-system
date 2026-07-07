@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,
+        initial-scale=1.0">
+  <title>Stress Detector</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      background: #0d0d0d;
+      color: #fff;
+      font-family: 'Segoe UI', sans-serif;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #111;
+      padding: 14px 24px;
+      border-bottom: 1px solid #222;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header h1 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    header a {
+      color: #555;
+      font-size: 0.8rem;
+      text-decoration: none;
+    }
+    header a:hover { color: #aaa; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 16px;
+      padding: 16px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .video-wrap {
+      background: #111;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #1e1e1e;
+    }
+    .video-wrap img {
+      width: 100%;
+      display: block;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: #111;
+      border-radius: 10px;
+      padding: 16px;
+      border: 1px solid #1e1e1e;
+    }
+    .card-title {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #444;
+      margin-bottom: 12px;
+    }
+
+    #level-badge {
+      text-align: center;
+      font-size: 1.6rem;
+      font-weight: 700;
+      padding: 18px 10px;
+      border-radius: 8px;
+      transition: all 0.4s ease;
+      letter-spacing: 1px;
+    }
+    .badge-LOW {
+      color: #2ecc71;
+      background: rgba(46,204,113,0.1);
+      border: 1px solid rgba(46,204,113,0.3);
+    }
+    .badge-MODERATE {
+      color: #f39c12;
+      background: rgba(243,156,18,0.1);
+      border: 1px solid rgba(243,156,18,0.3);
+    }
+    .badge-SEVERE {
+      color: #e74c3c;
+      background: rgba(231,76,60,0.1);
+      border: 1px solid rgba(231,76,60,0.3);
+      animation: pulse 1.5s infinite;
+    }
+    .badge-CALIBRATING {
+      color: #f1c40f;
+      background: rgba(241,196,15,0.1);
+      border: 1px solid rgba(241,196,15,0.2);
+      font-size: 1rem;
+    }
+    .badge-NOFACE {
+      color: #555;
+      background: #0a0a0a;
+      border: 1px solid #222;
+      font-size: 1rem;
+    }
+    @keyframes pulse {
+      0%,100% { opacity:1; }
+      50%      { opacity:0.6; }
+    }
+
+    .gauge-wrap { margin-top: 10px; }
+    .gauge-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: #666;
+      margin-bottom: 6px;
+    }
+    .gauge-track {
+      height: 10px;
+      background: #1a1a1a;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .gauge-fill {
+      height: 100%;
+      border-radius: 5px;
+      transition: width 0.4s ease, background 0.4s ease;
+      width: 0%;
+    }
+
+    .count-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .count-label {
+      font-size: 0.75rem;
+      width: 80px;
+      color: #888;
+    }
+    .count-bar-wrap {
+      flex: 1;
+      height: 8px;
+      background: #1a1a1a;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .count-bar {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+    .count-num {
+      font-size: 0.72rem;
+      color: #555;
+      width: 36px;
+      text-align: right;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.8; }
+    .btn-reset {
+      background: #1e1e1e;
+      color: #aaa;
+      border: 1px solid #333;
+    }
+
+    .statusbar {
+      background: #0a0a0a;
+      border-top: 1px solid #1a1a1a;
+      padding: 6px 16px;
+      font-size: 0.7rem;
+      color: #444;
+      display: flex;
+      gap: 20px;
+    }
+    .statusbar span { color: #666; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>⬛ Stress Detector</h1>
+  <a href="/docs" target="_blank">API Docs →</a>
+</header>
+
+<div class="layout">
+
+  <div class="video-wrap">
+    <img src="/video_feed" alt="Webcam Feed">
+  </div>
+
+  <div class="sidebar">
+
+    <div class="card">
+      <div class="card-title">Current Stress Level</div>
+      <div id="level-badge" class="badge-NOFACE">
+        NO FACE
+      </div>
+      <div class="gauge-wrap">
+        <div class="gauge-label">
+          <span>Stress Score</span>
+          <span id="score-num">0 / 100</span>
+        </div>
+        <div class="gauge-track">
+          <div class="gauge-fill" id="gauge-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Session Counts</div>
+      <div class="count-row">
+        <span class="count-label">LOW</span>
+        <div class="count-bar-wrap">
+          <div class="count-bar"
+               id="bar-LOW"
+               style="background:#2ecc71;width:0%"></div>
+        </div>
+        <span class="count-num" id="num-LOW">0</span>
+      </div>
+      <div class="count-row">
+        <span class="count-label">MODERATE</span>
+        <div class="count-bar-wrap">
+          <div class="count-bar"
+               id="bar-MODERATE"
+               style="background:#f39c12;width:0%"></div>
+        </div>
+        <span class="count-num" id="num-MODERATE">0</span>
+      </div>
+      <div class="count-row">
+        <span class="count-label">SEVERE</span>
+        <div class="count-bar-wrap">
+          <div class="count-bar"
+               id="bar-SEVERE"
+               style="background:#e74c3c;width:0%"></div>
+        </div>
+        <span class="count-num" id="num-SEVERE">0</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Session Info</div>
+      <div style="font-size:0.78rem;color:#555;
+                  line-height:1.9">
+        Frames processed:
+        <span id="frame-count"
+              style="color:#888">0</span><br>
+        Model: ResNet 70.6%<br>
+        Landmarks: MediaPipe 468pts<br>
+        Fusion: Model 65% + Landmark 35%<br>
+        Classes: LOW / MODERATE / SEVERE
+      </div>
+    </div>
+
+    <button class="btn btn-reset"
+            onclick="resetCalibration()">
+      ↺  Reset Calibration
+    </button>
+
+  </div>
+</div>
+
+<div class="statusbar">
+  <span>Status:
+    <span id="status">connecting...</span></span>
+  <span>Frames:
+    <span id="sb-frames">0</span></span>
+  <span>Score:
+    <span id="sb-score">0</span></span>
+</div>
+
+<script>
+  async function fetchState() {
+    try {
+      const res  = await fetch('/stress_data');
+      const data = await res.json();
+      updateUI(data);
+    } catch(e) {
+      document.getElementById('status')
+              .textContent = 'disconnected';
+    }
+  }
+
+  function updateUI(data) {
+    const level  = data.level  || 'NO FACE';
+    const score  = data.score  || 0;
+    const frames = data.frame_count || 0;
+    const counts = data.emotion_counts || {};
+
+    // level badge
+    const badge = document.getElementById('level-badge');
+    badge.textContent = level;
+    badge.className   = 'badge-' +
+                        level.replace(' ','');
+
+    // score gauge
+    const fill = document.getElementById('gauge-fill');
+    fill.style.width = score + '%';
+    fill.style.background = (
+      score < 34 ? '#2ecc71' :
+      score < 67 ? '#f39c12' : '#e74c3c'
+    );
+    document.getElementById('score-num')
+            .textContent = score + ' / 100';
+
+    // session counts
+    const total = Object.values(counts)
+                        .reduce((a,b)=>a+b,0) || 1;
+    ['LOW','MODERATE','SEVERE'].forEach(cls => {
+      const cnt = counts[cls] || 0;
+      const pct = (cnt / total * 100).toFixed(1);
+      document.getElementById('bar-'+cls)
+              .style.width = pct + '%';
+      document.getElementById('num-'+cls)
+              .textContent = cnt;
+    });
+
+    // frame count
+    document.getElementById('frame-count')
+            .textContent = frames;
+
+    // status bar
+    document.getElementById('status')
+            .textContent = 'live';
+    document.getElementById('sb-frames')
+            .textContent = frames;
+    document.getElementById('sb-score')
+            .textContent = score;
+  }
+
+  async function resetCalibration() {
+    await fetch('/reset');
+    document.getElementById('level-badge')
+            .textContent = 'CALIBRATING...';
+  }
+
+  setInterval(fetchState, 800);
+  fetchState();
+</script>
+
+</body>
+</html>
